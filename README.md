@@ -27,19 +27,25 @@
 
 ## Screenshots
 
-### 1. Command Dashboard & Live Room Lobby
+### 1. Interactive System Architecture Preview (Pre-Login)
+![System Architecture Preview](frontend/public/architecture_preview.png)
+
+### 2. Core Platform Capabilities
+![Core Platform Capabilities](frontend/public/capabilities.png)
+
+### 3. Command Dashboard & Live Room Lobby
 ![CodeVerse Dashboard](frontend/public/dashboard.png)
 
-### 2. Launch Interview Room (Open Room or Preset Problem)
+### 4. Launch Interview Room (Open Room or Preset Problem)
 ![Launch Interview Room Modal](frontend/public/launch_room.png)
 
-### 3. Live Interview Room (Question Input, Real-Time C++ Sync & HD Video)
+### 5. Live Interview Room (Question Input, Real-Time C++ Sync & HD Video)
 ![CodeVerse Live Interview Room](frontend/public/interview.png)
 
-### 4. Practice Problems Catalog
+### 6. Practice Problems Catalog
 ![CodeVerse Practice Problems](frontend/public/problems.png)
 
-### 5. Solo Practice IDE & Automated Test Verification
+### 7. Solo Practice IDE & Automated Test Verification
 ![CodeVerse Code Execution](frontend/public/code_execution.png)
 
 ---
