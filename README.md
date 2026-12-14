@@ -1,113 +1,139 @@
-# 🚀 CodeVerse - CodeVerse – Real-Time Peer Coding Interview Platform!🚀
-![Alt text for the image](frontend/public/screenshot.png)
+# CodeVerse — Real-Time Collaborative Interview & Pair Programming IDE
 
-### 🌐 [Live Demo](https://codeverse-wkhy.onrender.com)
+![CodeVerse Preview](frontend/public/screenshot.png)
 
+### [Live Demo](https://codeverse-wkhy.onrender.com)
 
-# Welcome to CodeVerse
-It is a high-performance, real-time pair programming platform built to bridge the gap between developers, no matter where they are! Whether you're conducting a technical interview or building a project with a friend, CodeVerse makes collaboration seamless, fast, and fun.
-# 🌐Features Demo
-![Alt text for the image](frontend/public/code_execution.png)
+CodeVerse is a full-stack, real-time technical interview and pair-programming platform built as a clean monorepo. It brings together a VS Code-grade **Monaco IDE**, **bidirectional Socket.IO code synchronization**, **1-on-1 HD video & chat**, **live interviewer question pushing**, and **multi-language code execution** inside a custom dark obsidian studio interface.
 
-![Alt text for the image](frontend/public/interview.png)
+---
 
-![Alt text for the image](frontend/public/dashboard.png)
+## Key Features
 
-# 🌟 Why CodeVerse?
-We believe coding together should be as fluid as coding alone. That’s why we’ve combined the power of VS Code’s editor engine with real-time video conferencing and a robust execution engine to create the perfect environment for pair programming!
+- **Real-Time Collaborative Editor (Socket.IO):** Keystrokes, selected language, custom `stdin`, and `Run Code` output sync instantaneously between the interviewer and interviewee, with debounced MongoDB persistence.
+- **Open Interview Rooms & Live Question Prompt:** Interviewers can launch an open room without a preset problem, copy a 1-click invite link, and type or update any coding question live—pushing it straight onto the interviewee's screen.
+- **Standalone Online Compiler Mode + Practice Arena:**
+  - **Interview Rooms:** Start with a clean, blank online compiler (no forced test cases), custom `Input (stdin)`, and real-time shared output.
+  - **Solo Practice Mode:** Curated DSA problems with automated per-test-case matching (`Accepted` / `Wrong Answer`) and raw console logs.
+- **4 Supported Languages (OneCompiler API):** Run **JavaScript**, **Python**, **Java**, and **C++** right in the browser.
+- **1-on-1 HD Video & Session Chat:** Low-latency WebRTC video calling and persistent room chat powered by **Stream Video & Chat SDKs**.
+- **Event-Driven Auth Sync:** **Clerk** authentication synced to **MongoDB** and **Stream** via **Inngest** background workflows.
+- **Obsidian IDE Design System:** Custom dark theme built with `Space Grotesk` & `JetBrains Mono`, searchable live room lobby, searchable problem catalog, and interactive landing page architecture preview.
 
-# 🛠 The Power Under the Hood
-## 🖥 Frontend Powerhouse
-```
-React 18 & Vite: Lightning-fast, responsive UI.
+---
 
-Monaco Editor: The exact same engine behind VS Code—get that professional syntax highlighting and intelligent autocompletion!
+## Screenshots
 
-Tailwind & DaisyUI: Sleek, modern, and beautiful interface.
-```
-## ⚙️ Backend & Infrastructure
-```
-Node.js & Express: A scalable, high-performance API backbone.
+![Code Execution](frontend/public/code_execution.png)
+![Interview Room](frontend/public/interview.png)
+![Dashboard](frontend/public/dashboard.png)
 
-MongoDB & Mongoose: Secure, reliable data persistence.
+---
 
-Clerk Authentication: Enterprise-grade security for your user sessions.
+## Tech Stack
 
-Stream Video SDK: Low-latency, high-quality video and audio for seamless communication.
-```
-# ⚡ Execution Engine
-OneCompiler API Integration: Run your code instantly! Support for JavaScript, Python, and Java allows you to test algorithms and solve problems in real-time.
+### Frontend
+- **React 19 & Vite 8:** Fast SPA with resizable split-pane IDE layout (`react-resizable-panels`).
+- **Monaco Editor:** VS Code editing engine with font-size controls (`A-` / `A+`) and syntax highlighting for JS, Python, Java, and C++.
+- **Socket.IO Client & TanStack React Query:** Real-time editor/room sync alongside fast API state caching.
+- **Tailwind CSS v4 & DaisyUI v5:** Custom `codeverse` obsidian theme.
+- **Clerk & Stream SDKs:** Authentication, WebRTC video calls, and live chat.
 
-# 🏗 Project Architecture
-CodeVerse is built as a clean Monorepo, separating concerns to ensure maximum scalability:
+### Backend
+- **Node.js & Express 5:** REST API and HTTP server hosting **Socket.IO**.
+- **MongoDB & Mongoose:** Persistent users, interview sessions, room code/language snapshots, and live questions.
+- **Clerk Express, Stream Node SDK & Inngest:** Route protection, token/room provisioning, and async user sync.
 
-```
+### Execution Engine
+- **OneCompiler API (RapidAPI):** Compiles and executes JavaScript, Python, Java, and C++ with custom `stdin` support.
+
+---
+
+## Project Architecture
+
+```text
 CodeVerse/
-├── .github/                 # GitHub workflows (e.g., auto-deploy, cron tasks)
-├── .vscode/                 # IDE configuration
-├── backend/                 # Backend service (Node.js/Express)
-│   ├── src/                 # Backend source code
-│   │   ├── controllers/     # Logic for sessions and other API handlers
-│   │   ├── lib/             # Utility and configuration files
-│   │   ├── middleware/      # Authentication and security layers
-│   │   ├── models/          # MongoDB data schemas
-│   │   ├── routes/          # API route definitions
-│   │   └── server.js        # Main server entry point
-│   ├── package-lock.json    # Backend dependency lockfile
-│   └── package.json         # Backend dependencies and scripts
-├── frontend/                # Frontend application (React/Vite)
-│   ├── public/              # Static assets
-│   ├── src/                 # Frontend source code
-│   │   ├── api/             # API service calls
-│   │   ├── assets/          # Project images and assets
-│   │   ├── components/      # Reusable UI components
-│   │   ├── data/            # Static data/constants
-│   │   ├── hooks/           # Custom React hooks
-│   │   ├── lib/             # Client-side utility functions
-│   │   ├── pages/           # Application views (Dashboard, Session, etc.)
-│   │   ├── App.jsx          # Main application component
-│   │   ├── index.css        # Global CSS styles
-│   │   └── main.jsx         # React entry point
-│   ├── .gitignore           # Frontend ignored files
-│   ├── eslint.config.js     # ESLint configuration
-│   ├── index.html           # Main HTML template
-│   ├── package-lock.json    # Frontend dependency lockfile
-│   ├── package.json         # Frontend dependencies and scripts
-│   └── vite.config.js       # Vite build configuration
-├── .gitignore               # Root-level ignored files
-├── daily_ping.yml           # Cron schedule for deployment pinging
-├── package-lock.json        # Root-level lockfile
-└── package.json             # Root-level configuration
-````
-# 🚀 Get CodeVerse Running!
-
-## 1. Backend Deployment (Render)
-```
-Root Directory: backend
-
-Build Command: npm install
-
-Start Command: node src/server.js
-
-Key Environment Variables: MONGO_URI, CLERK_SECRET_KEY, STREAM_API_KEY, STREAM_API_SECRET, INNGEST_SIGNING_KEY
+├── .github/
+│   └── ci.yml                       # GitHub Actions CI build pipeline
+├── backend/
+│   ├── src/
+│   │   ├── controllers/             # Chat token & session controllers
+│   │   ├── lib/                     # DB, env, Inngest, Socket.IO, Stream setup
+│   │   ├── middleware/              # Clerk protectRoute middleware
+│   │   ├── models/                  # Mongoose schemas (Session, User)
+│   │   ├── routes/                  # Express API routes
+│   │   └── server.js                # Express + Socket.IO server entry point
+│   └── package.json
+├── frontend/
+│   ├── public/                      # Static assets & language icons (js, py, java, cpp)
+│   ├── src/
+│   │   ├── api/                     # Axios API wrappers
+│   │   ├── components/              # Navbar, BrandLogo, Editor, Output, VideoCallUI, Lobby
+│   │   ├── data/                    # Curated coding problems & language configs
+│   │   ├── hooks/                   # React Query & Stream client hooks
+│   │   ├── lib/                     # Axios, OneCompiler, Stream & UI utilities
+│   │   ├── pages/                   # Home, Dashboard, Problems, Problem, Session
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   └── package.json
+└── package.json                     # Root build & start scripts
 ```
 
-## 2. Frontend Deployment (Render)
-Root Directory: frontend
+---
+
+## Local Setup
+
+### 1. Backend (`backend/.env`)
+```env
+PORT=3000
+DB_URL=your_mongodb_connection_string
+NODE_ENV=development
+CLIENT_URL=http://localhost:5173
+CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
+CLERK_SECRET_KEY=your_clerk_secret_key
+STREAM_API_KEY=your_stream_api_key
+STREAM_API_SECRET=your_stream_api_secret
+INGEST_EVENT_KEY=your_inngest_event_key
+INGEST_SIGNING_KEY=your_inngest_signing_key
 ```
-Build Command: npm install && npm run build
 
-Publish Directory: dist
-
-Key Environment Variables: VITE_API_URL (your backend URL), VITE_CLERK_PUBLISHABLE_KEY
+### 2. Frontend (`frontend/.env`)
+```env
+VITE_API_URL=http://localhost:3000/api
+VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
+VITE_STREAM_API_KEY=your_stream_api_key
+VITE_RAPIDAPI_KEY=your_onecompiler_rapidapi_key
 ```
-# 🚀 Ready to Code?
-CodeVerse is more than just a project—it’s a collaborative ecosystem. We’ve turned complex deployment and real-time synchronization challenges into a smooth, professional tool!
 
-# 👤 Author
-Saheli Mahanty
+### 3. Run Locally
+```bash
+# Terminal 1 - Backend
+cd backend
+npm install
+npm run dev
 
+# Terminal 2 - Frontend
+cd frontend
+npm install
+npm run dev
+```
 
-## [Github](https://github.com/sahelidgp)
+Open `http://localhost:5173` in your browser.
 
-## [LinkedIn](https://www.linkedin.com/in/saheli-mahanty-a2216330b/)
+---
+
+## Deployment (Render)
+
+Using the root `package.json` monorepo scripts:
+- **Build Command:** `npm run build`
+- **Start Command:** `npm start`
+- **Environment Variables:** Configure all backend and `VITE_*` frontend variables listed above (with `NODE_ENV=production`).
+
+---
+
+## Author
+
+**Saheli Mahanty**  
+- [GitHub](https://github.com/sahelidgp)
+- [LinkedIn](https://www.linkedin.com/in/saheli-mahanty-a2216330b/)
