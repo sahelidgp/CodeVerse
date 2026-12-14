@@ -5,6 +5,7 @@ const LANGUAGE_MAP = {
   javascript: "nodejs",
   python: "python",
   java: "java",
+  cpp: "cpp",
   "c++": "cpp",
   c: "c",
 };

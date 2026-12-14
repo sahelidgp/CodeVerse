@@ -136,6 +136,7 @@ function HomePage() {
                   { name: "JavaScript", icon: "/javascript.png" },
                   { name: "Python", icon: "/python.png" },
                   { name: "Java", icon: "/java.png" },
+                  { name: "C++", icon: "/cpp.svg" },
                 ].map((lang) => (
                   <div
                     key={lang.name}

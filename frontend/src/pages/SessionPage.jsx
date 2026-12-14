@@ -57,6 +57,14 @@ class Solution {
         System.out.println("Ready to code!");
     }
 }`,
+  cpp: `#include <iostream>
+using namespace std;
+
+int main() {
+    // Write your solution here
+    cout << "Ready to code!" << endl;
+    return 0;
+}`,
 };
 
 function SessionPage() {
@@ -97,7 +105,10 @@ function SessionPage() {
   const [questionPrompt, setQuestionPrompt] = useState("");
   const [questionDifficulty, setQuestionDifficulty] = useState("medium");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const hasInitializedComposer = useRef(false);
   const lastSeenQuestionTime = useRef(null);
+  const leftTopPanelRef = useRef(null);
+  const promptInputRef = useRef(null);
 
   // auto-join session if user is not already a participant and not the host
   useEffect(() => {
@@ -125,22 +136,24 @@ function SessionPage() {
     hasInitializedCode.current = true;
   }, [session, problemData, selectedLanguage]);
 
-  // sync composer state & notify interviewee when interviewer pushes a new question
+  // sync composer state once on load & notify interviewee when interviewer pushes a new question
   useEffect(() => {
     if (!session) return;
 
     const updatedAt = session.customQuestion?.updatedAt || null;
 
-    if (isHost) {
+    if (isHost && !hasInitializedComposer.current) {
+      hasInitializedComposer.current = true;
       if (!session.customQuestion?.prompt && !problemData) {
         setIsComposerOpen(true);
       }
-      if (!questionPrompt && session.customQuestion?.prompt) {
+      if (session.customQuestion?.prompt) {
         setQuestionTitle(session.customQuestion.title || "");
         setQuestionPrompt(session.customQuestion.prompt || "");
         setQuestionDifficulty(session.difficulty || "medium");
       }
     } else if (
+      !isHost &&
       updatedAt &&
       lastSeenQuestionTime.current !== null &&
       lastSeenQuestionTime.current !== updatedAt
@@ -149,7 +162,7 @@ function SessionPage() {
     }
 
     lastSeenQuestionTime.current = updatedAt;
-  }, [session, isHost, problemData, questionPrompt]);
+  }, [session, isHost, problemData]);
 
   const handleLanguageChange = (e) => {
     const newLang = e.target.value;
@@ -213,6 +226,16 @@ function SessionPage() {
     setQuestionPrompt(session?.customQuestion?.prompt || "");
     setQuestionDifficulty(session?.difficulty || "medium");
     setIsComposerOpen(true);
+    requestAnimationFrame(() => {
+      leftTopPanelRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      promptInputRef.current?.focus();
+    });
+  };
+
+  const handleClearComposer = () => {
+    setQuestionTitle("");
+    setQuestionPrompt("");
+    promptInputRef.current?.focus();
   };
 
   const hasCustomQuestion = Boolean(session?.customQuestion?.prompt);
@@ -228,7 +251,7 @@ function SessionPage() {
             <PanelGroup direction="vertical">
               {/* QUESTION & PROMPT PANEL */}
               <Panel defaultSize={46} minSize={20}>
-                <div className="h-full overflow-y-auto bg-[#090c13]">
+                <div ref={leftTopPanelRef} className="h-full overflow-y-auto bg-[#090c13]">
                   {/* HEADER SECTION */}
                   <div className="p-5 sm:p-6 bg-[#0d111a] border-b border-white/[0.08]">
                     <div className="flex flex-wrap items-start justify-between gap-4">
@@ -325,15 +348,26 @@ function SessionPage() {
                             <MessageSquarePlusIcon className="size-4" />
                             <span>Push Question to Interviewee Screen</span>
                           </div>
-                          {hasCustomQuestion && (
-                            <button
-                              type="button"
-                              onClick={() => setIsComposerOpen(false)}
-                              className="text-xs font-mono text-slate-400 hover:text-white"
-                            >
-                              Cancel
-                            </button>
-                          )}
+                          <div className="flex items-center gap-3">
+                            {(questionTitle || questionPrompt) && (
+                              <button
+                                type="button"
+                                onClick={handleClearComposer}
+                                className="text-xs font-mono text-slate-400 hover:text-[#fb7185] transition"
+                              >
+                                Clear
+                              </button>
+                            )}
+                            {hasCustomQuestion && (
+                              <button
+                                type="button"
+                                onClick={() => setIsComposerOpen(false)}
+                                className="text-xs font-mono text-slate-400 hover:text-white transition"
+                              >
+                                Cancel
+                              </button>
+                            )}
+                          </div>
                         </div>
 
                         <div className="grid sm:grid-cols-3 gap-3">
@@ -367,6 +401,7 @@ function SessionPage() {
 
                         <div>
                           <textarea
+                            ref={promptInputRef}
                             rows={5}
                             value={questionPrompt}
                             onChange={(e) => setQuestionPrompt(e.target.value)}

@@ -143,7 +143,7 @@ function CreateSessionModal({
                   OneCompiler IDE + Live Question Prompt Ready
                 </div>
                 <p className="text-slate-300">
-                  Opens a live 1-on-1 room with OneCompiler (JavaScript, Python, Java) and an
+                  Opens a live 1-on-1 room with OneCompiler (JavaScript, Python, Java, C++) and an
                   interviewer input bar to push any question directly onto the interviewee&apos;s
                   screen.
                 </p>

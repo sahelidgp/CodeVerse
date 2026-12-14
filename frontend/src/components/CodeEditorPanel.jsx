@@ -7,6 +7,7 @@ const FILE_NAMES = {
   javascript: "solution.js",
   python: "solution.py",
   java: "Solution.java",
+  cpp: "solution.cpp",
 };
 
 function CodeEditorPanel({

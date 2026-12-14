@@ -65,11 +65,37 @@ class Solution {
         System.out.println(Arrays.toString(twoSum(new int[]{3, 3}, 6))); // Expected: [0, 1]
     }
 }`,
+      cpp: `#include <iostream>
+#include <vector>
+using namespace std;
+
+vector<int> twoSum(vector<int>& nums, int target) {
+    // Write your solution here
+    return {};
+}
+
+int main() {
+    auto printVec = [](const vector<int>& v) {
+        cout << "[";
+        for (size_t i = 0; i < v.size(); ++i) {
+            cout << v[i] << (i + 1 < v.size() ? "," : "");
+        }
+        cout << "]\\n";
+    };
+    vector<int> n1 = {2, 7, 11, 15};
+    vector<int> n2 = {3, 2, 4};
+    vector<int> n3 = {3, 3};
+    printVec(twoSum(n1, 9));
+    printVec(twoSum(n2, 6));
+    printVec(twoSum(n3, 6));
+    return 0;
+}`,
     },
     expectedOutput: {
       javascript: "[0,1]\n[1,2]\n[0,1]",
       python: "[0, 1]\n[1, 2]\n[0, 1]",
       java: "[0, 1]\n[1, 2]\n[0, 1]",
+      cpp: "[0,1]\n[1,2]\n[0,1]",
     },
   },
 
@@ -137,11 +163,37 @@ class Solution {
         System.out.println(Arrays.toString(test2)); // Expected: [h, a, n, n, a, H]
     }
 }`,
+      cpp: `#include <iostream>
+#include <vector>
+using namespace std;
+
+void reverseString(vector<char>& s) {
+    // Write your solution here
+}
+
+int main() {
+    auto printVec = [](const vector<char>& v) {
+        cout << "[";
+        for (size_t i = 0; i < v.size(); ++i) {
+            cout << "\\"" << v[i] << "\\"" << (i + 1 < v.size() ? "," : "");
+        }
+        cout << "]\\n";
+    };
+    vector<char> t1 = {'h','e','l','l','o'};
+    reverseString(t1);
+    printVec(t1);
+
+    vector<char> t2 = {'H','a','n','n','a','h'};
+    reverseString(t2);
+    printVec(t2);
+    return 0;
+}`,
     },
     expectedOutput: {
       javascript: '["o","l","l","e","h"]\n["h","a","n","n","a","H"]',
       python: "['o', 'l', 'l', 'e', 'h']\n['h', 'a', 'n', 'n', 'a', 'H']",
       java: "[o, l, l, e, h]\n[h, a, n, n, a, H]",
+      cpp: '["o","l","l","e","h"]\n["h","a","n","n","a","H"]',
     },
   },
 
@@ -203,11 +255,28 @@ print(isPalindrome(" "))  # Expected: True`,
         System.out.println(isPalindrome(" ")); // Expected: true
     }
 }`,
+      cpp: `#include <iostream>
+#include <string>
+using namespace std;
+
+bool isPalindrome(string s) {
+    // Write your solution here
+    return false;
+}
+
+int main() {
+    cout << boolalpha;
+    cout << isPalindrome("A man, a plan, a canal: Panama") << "\\n";
+    cout << isPalindrome("race a car") << "\\n";
+    cout << isPalindrome(" ") << "\\n";
+    return 0;
+}`,
     },
     expectedOutput: {
       javascript: "true\nfalse\ntrue",
       python: "True\nFalse\nTrue",
       java: "true\nfalse\ntrue",
+      cpp: "true\nfalse\ntrue",
     },
   },
 
@@ -271,11 +340,28 @@ print(isValid("(]"))  # Expected: False`,
         System.out.println(isValid("(]")); // Expected: false
     }
 }`,
+      cpp: `#include <iostream>
+#include <string>
+using namespace std;
+
+bool isValid(string s) {
+    // Write your solution here
+    return false;
+}
+
+int main() {
+    cout << boolalpha;
+    cout << isValid("()") << "\\n";
+    cout << isValid("()[]{}") << "\\n";
+    cout << isValid("(]") << "\\n";
+    return 0;
+}`,
     },
     expectedOutput: {
       javascript: "true\ntrue\nfalse",
       python: "True\nTrue\nFalse",
       java: "true\ntrue\nfalse",
+      cpp: "true\ntrue\nfalse",
     },
   },
 
@@ -331,11 +417,28 @@ print(maxProfit([7,6,4,3,1]))  # Expected: 0`,
         System.out.println(maxProfit(new int[]{7,6,4,3,1})); // Expected: 0
     }
 }`,
+      cpp: `#include <iostream>
+#include <vector>
+using namespace std;
+
+int maxProfit(vector<int>& prices) {
+    // Write your solution here
+    return 0;
+}
+
+int main() {
+    vector<int> p1 = {7,1,5,3,6,4};
+    vector<int> p2 = {7,6,4,3,1};
+    cout << maxProfit(p1) << "\\n";
+    cout << maxProfit(p2) << "\\n";
+    return 0;
+}`,
     },
     expectedOutput: {
       javascript: "5\n0",
       python: "5\n0",
       java: "5\n0",
+      cpp: "5\n0",
     },
   },
 
@@ -397,11 +500,30 @@ print(maxSubArray([5,4,-1,7,8]))  # Expected: 23`,
         System.out.println(maxSubArray(new int[]{5,4,-1,7,8})); // Expected: 23
     }
 }`,
+      cpp: `#include <iostream>
+#include <vector>
+using namespace std;
+
+int maxSubArray(vector<int>& nums) {
+    // Write your solution here
+    return 0;
+}
+
+int main() {
+    vector<int> a = {-2,1,-3,4,-1,2,1,-5,4};
+    vector<int> b = {1};
+    vector<int> c = {5,4,-1,7,8};
+    cout << maxSubArray(a) << "\\n";
+    cout << maxSubArray(b) << "\\n";
+    cout << maxSubArray(c) << "\\n";
+    return 0;
+}`,
     },
     expectedOutput: {
       javascript: "6\n1\n23",
       python: "6\n1\n23",
       java: "6\n1\n23",
+      cpp: "6\n1\n23",
     },
   },
 
@@ -456,11 +578,35 @@ class Solution {
         System.out.println(Arrays.deepToString(merge(new int[][]{{1,4},{4,5}})));
     }
 }`,
+      cpp: `#include <iostream>
+#include <vector>
+using namespace std;
+
+vector<vector<int>> merge(vector<vector<int>>& intervals) {
+    // Write your solution here
+    return {};
+}
+
+int main() {
+    auto printIntervals = [](const vector<vector<int>>& res) {
+        cout << "[";
+        for (size_t i = 0; i < res.size(); ++i) {
+            cout << "[" << res[i][0] << "," << res[i][1] << "]" << (i + 1 < res.size() ? "," : "");
+        }
+        cout << "]\\n";
+    };
+    vector<vector<int>> i1 = {{1,3},{2,6},{8,10},{15,18}};
+    vector<vector<int>> i2 = {{1,4},{4,5}};
+    printIntervals(merge(i1));
+    printIntervals(merge(i2));
+    return 0;
+}`,
     },
     expectedOutput: {
       javascript: "[[1,6],[8,10],[15,18]]\n[[1,5]]",
       python: "[[1, 6], [8, 10], [15, 18]]\n[[1, 5]]",
       java: "[[1, 6], [8, 10], [15, 18]]\n[[1, 5]]",
+      cpp: "[[1,6],[8,10],[15,18]]\n[[1,5]]",
     },
   },
 
@@ -518,11 +664,28 @@ print(maxArea([1,1]))  # Expected: 1`,
         System.out.println(maxArea(new int[]{1,1})); // Expected: 1
     }
 }`,
+      cpp: `#include <iostream>
+#include <vector>
+using namespace std;
+
+int maxArea(vector<int>& height) {
+    // Write your solution here
+    return 0;
+}
+
+int main() {
+    vector<int> h1 = {1,8,6,2,5,4,8,3,7};
+    vector<int> h2 = {1,1};
+    cout << maxArea(h1) << "\\n";
+    cout << maxArea(h2) << "\\n";
+    return 0;
+}`,
     },
     expectedOutput: {
       javascript: "49\n1",
       python: "49\n1",
       java: "49\n1",
+      cpp: "49\n1",
     },
   },
 };
@@ -542,5 +705,10 @@ export const LANGUAGE_CONFIG = {
     name: "Java",
     icon: "/java.png",
     monacoLang: "java",
+  },
+  cpp: {
+    name: "C++",
+    icon: "/cpp.svg",
+    monacoLang: "cpp",
   },
 };
