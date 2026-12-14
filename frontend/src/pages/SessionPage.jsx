@@ -35,43 +35,12 @@ import useStreamClient from "../hooks/useStreamClient";
 import { StreamCall, StreamVideo } from "@stream-io/video-react-sdk";
 import VideoCallUI from "../components/VideoCallUI";
 
-const DEFAULT_STARTER_CODE = {
-  javascript: `// CodeVerse Live Room (OneCompiler: Node.js)
-function solve() {
-  // Write your solution here
-  console.log("Ready to code!");
-}
-
-solve();`,
-  python: `# CodeVerse Live Room (OneCompiler: Python)
-def solve():
-    # Write your solution here
-    print("Ready to code!")
-
-solve()`,
-  java: `import java.util.*;
-
-class Solution {
-    public static void main(String[] args) {
-        // Write your solution here
-        System.out.println("Ready to code!");
-    }
-}`,
-  cpp: `#include <iostream>
-using namespace std;
-
-int main() {
-    // Write your solution here
-    cout << "Ready to code!" << endl;
-    return 0;
-}`,
-};
-
 function SessionPage() {
   const navigate = useNavigate();
   const { id } = useParams();
   const { user } = useUser();
   const [output, setOutput] = useState(null);
+  const [stdin, setStdin] = useState("");
   const [isRunning, setIsRunning] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -97,8 +66,7 @@ function SessionPage() {
     : null;
 
   const [selectedLanguage, setSelectedLanguage] = useState("javascript");
-  const [code, setCode] = useState(DEFAULT_STARTER_CODE.javascript);
-  const hasInitializedCode = useRef(false);
+  const [code, setCode] = useState("");
 
   // Live custom question composer state (for interviewer)
   const [questionTitle, setQuestionTitle] = useState("");
@@ -126,15 +94,6 @@ function SessionPage() {
 
     if (session.status === "completed") navigate("/dashboard");
   }, [session, loadingSession, navigate]);
-
-  // initialize starter code once when session/problem data first loads
-  useEffect(() => {
-    if (!session || hasInitializedCode.current) return;
-    const starter =
-      problemData?.starterCode?.[selectedLanguage] || DEFAULT_STARTER_CODE[selectedLanguage];
-    setCode(starter);
-    hasInitializedCode.current = true;
-  }, [session, problemData, selectedLanguage]);
 
   // sync composer state once on load & notify interviewee when interviewer pushes a new question
   useEffect(() => {
@@ -167,9 +126,6 @@ function SessionPage() {
   const handleLanguageChange = (e) => {
     const newLang = e.target.value;
     setSelectedLanguage(newLang);
-    const starterCode =
-      problemData?.starterCode?.[newLang] || DEFAULT_STARTER_CODE[newLang] || "";
-    setCode(starterCode);
     setOutput(null);
   };
 
@@ -177,7 +133,7 @@ function SessionPage() {
     setIsRunning(true);
     setOutput(null);
 
-    const result = await executeCode(selectedLanguage, code);
+    const result = await executeCode(selectedLanguage, code, stdin);
     setOutput(result);
     setIsRunning(false);
   };
@@ -585,7 +541,7 @@ function SessionPage() {
                   <PanelResizeHandle className="h-1.5 bg-[#0d111a] border-y border-white/[0.06] hover:bg-[#10f4a8]/60 transition-colors cursor-row-resize" />
 
                   <Panel defaultSize={30} minSize={15}>
-                    <OutputPanel output={output} />
+                    <OutputPanel output={output} stdin={stdin} onStdinChange={setStdin} />
                   </Panel>
                 </PanelGroup>
               </Panel>

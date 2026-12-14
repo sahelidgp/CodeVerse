@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Editor from "@monaco-editor/react";
-import { Loader2Icon, PlayIcon } from "lucide-react";
+import { EraserIcon, Loader2Icon, PlayIcon } from "lucide-react";
 import { LANGUAGE_CONFIG } from "../data/problems";
 
 const FILE_NAMES = {
@@ -58,7 +58,20 @@ function CodeEditorPanel({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          {/* Clear Editor */}
+          {code && (
+            <button
+              type="button"
+              onClick={() => onCodeChange("")}
+              className="px-2.5 py-1.5 rounded-lg bg-[#07090e] border border-white/[0.07] hover:border-white/20 text-xs font-mono text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5"
+              title="Clear editor"
+            >
+              <EraserIcon className="size-3.5" />
+              <span className="hidden lg:inline">Clear</span>
+            </button>
+          )}
+
           {/* Font size control */}
           <div className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-[#07090e] border border-white/[0.07] text-[11px] font-mono text-slate-400">
             <button
@@ -108,7 +121,7 @@ function CodeEditorPanel({
           height="100%"
           language={LANGUAGE_CONFIG[selectedLanguage].monacoLang}
           value={code}
-          onChange={onCodeChange}
+          onChange={(value) => onCodeChange(value ?? "")}
           theme="vs-dark"
           options={{
             fontSize,

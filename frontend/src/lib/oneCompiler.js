@@ -10,25 +10,32 @@ const LANGUAGE_MAP = {
   c: "c",
 };
 
-export const executeCode = async (language, sourceCode) => {
+export const executeCode = async (language, sourceCode, stdin = "") => {
+  if (!sourceCode || !sourceCode.trim()) {
+    return {
+      success: false,
+      output: "Editor is empty. Write some code before running.",
+    };
+  }
+
   const options = {
-    method: 'POST',
-    url: 'https://onecompiler-apis.p.rapidapi.com/api/v1/run',
+    method: "POST",
+    url: "https://onecompiler-apis.p.rapidapi.com/api/v1/run",
     headers: {
-      'Content-Type': 'application/json',
-      'X-RapidAPI-Key': import.meta.env.VITE_RAPIDAPI_KEY,
-      'X-RapidAPI-Host': 'onecompiler-apis.p.rapidapi.com'
+      "Content-Type": "application/json",
+      "X-RapidAPI-Key": import.meta.env.VITE_RAPIDAPI_KEY,
+      "X-RapidAPI-Host": "onecompiler-apis.p.rapidapi.com",
     },
     data: {
       language: LANGUAGE_MAP[language.toLowerCase()],
-      stdin: "",
+      stdin: stdin || "",
       files: [
         {
           name: "index",
-          content: sourceCode
-        }
-      ]
-    }
+          content: sourceCode,
+        },
+      ],
+    },
   };
 
   try {
@@ -41,14 +48,13 @@ export const executeCode = async (language, sourceCode) => {
 
     return {
       success: !hasError,
-      output: output ? output.trim() : "No output generated."
+      output: output ? output.trim() : "Program finished with no output.",
     };
-
   } catch (error) {
     console.error("OneCompiler Execution Error:", error);
     return {
       success: false,
-      output: "Execution failed. The compiler server is temporarily unreachable."
+      output: "Execution failed. The compiler server is temporarily unreachable.",
     };
   }
 };
