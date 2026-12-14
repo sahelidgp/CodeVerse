@@ -1,6 +1,6 @@
 import axios from "axios";
 
-// OneCompiler specific language names
+// OneCompiler specific language names and file extensions
 const LANGUAGE_MAP = {
   javascript: "nodejs",
   python: "python",
@@ -8,6 +8,15 @@ const LANGUAGE_MAP = {
   cpp: "cpp",
   "c++": "cpp",
   c: "c",
+};
+
+const FILE_NAME_MAP = {
+  javascript: "index.js",
+  python: "index.py",
+  java: "Main.java",
+  cpp: "main.cpp",
+  "c++": "main.cpp",
+  c: "main.c",
 };
 
 export const executeCode = async (language, sourceCode, stdin = "") => {
@@ -18,6 +27,8 @@ export const executeCode = async (language, sourceCode, stdin = "") => {
     };
   }
 
+  const normalizedLang = language.toLowerCase();
+
   const options = {
     method: "POST",
     url: "https://onecompiler-apis.p.rapidapi.com/api/v1/run",
@@ -27,11 +38,11 @@ export const executeCode = async (language, sourceCode, stdin = "") => {
       "X-RapidAPI-Host": "onecompiler-apis.p.rapidapi.com",
     },
     data: {
-      language: LANGUAGE_MAP[language.toLowerCase()],
+      language: LANGUAGE_MAP[normalizedLang],
       stdin: stdin || "",
       files: [
         {
-          name: "index",
+          name: FILE_NAME_MAP[normalizedLang] || "index.txt",
           content: sourceCode,
         },
       ],
