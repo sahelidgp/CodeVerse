@@ -119,6 +119,7 @@ function CodeEditorPanel({
       <div className="flex-1 min-h-0">
         <Editor
           height="100%"
+          path={FILE_NAMES[selectedLanguage] || selectedLanguage}
           language={LANGUAGE_CONFIG[selectedLanguage].monacoLang}
           value={code}
           onChange={(value) => onCodeChange(value ?? "")}
