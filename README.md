@@ -6,16 +6,16 @@
 
 ## About
 
-**CodeVerse** is an all-in-one, real-time collaborative coding interview and pair-programming platform built to eliminate context switching. Instead of juggling a video call in one tab, a coding prompt in a document, and an external compiler in another window, CodeVerse unifies **1-on-1 HD video & chat**, a **VS Code-grade Monaco editor synced in real time via Socket.IO**, **live interviewer question delivery**, and a **multi-language online compiler** inside a single obsidian-themed workspace.
+**CodeVerse** is an all-in-one, real-time **peer coding**, **pair programming**, and **collaborative technical interview** platform built to eliminate context switching. Instead of juggling a video call in one tab, a coding prompt in a document, and an external compiler in another window, CodeVerse unifies **real-time peer coding (Socket.IO-synced Monaco IDE)**, **1-on-1 HD video & chat**, **live interviewer question delivery**, and a **multi-language online compiler** inside a single obsidian-themed workspace.
 
 ---
 
 ## Why CodeVerse? (Standout Features)
 
-- **One Platform — Zero Tab Switching:** Video call, session chat, live question prompt, Monaco code editor, `stdin`, and compiler output all live side-by-side in resizable split panes.
+- **Real-Time Peer Coding & Pair Programming (Socket.IO):** Code side-by-side with a peer or candidate in the same room—every keystroke, language switch (`solution.js` / `solution.py` / `Solution.java` / `solution.cpp`), `Input (stdin)`, and `Run Code` output synchronizes instantaneously across both screens, with debounced MongoDB persistence and live presence tracking (`2/2 online`).
+- **One Platform — Zero Tab Switching:** Video call, session chat, live question prompt, shared Monaco code editor, `stdin`, and compiler output all live together in resizable split panes.
 - **Live Question Input Field for Interviewers:** Launch an **Open Interview Room** without being restricted to preset problems. Type or paste any custom question (with title and difficulty) into the in-room input field and submit—it pushes straight onto the interviewee's screen in real time, and can be edited anytime for follow-up questions.
-- **1-Click Shareable Invite Link:** Copy the room URL directly from the interview header (`Invite Link`) and share it with your candidate to join the 1-on-1 room instantly.
-- **Real-Time Collaborative Code Sync (Socket.IO):** Every keystroke, language switch (`solution.js` / `solution.py` / `Solution.java` / `solution.cpp`), `Input (stdin)`, and `Run Code` output synchronizes live between interviewer and interviewee, with debounced MongoDB persistence and live presence tracking (`2/2 online`).
+- **1-Click Shareable Invite Link:** Copy the room URL directly from the interview header (`Invite Link`) and share it with your peer or candidate to join the 1-on-1 room instantly.
 - **Standalone Online Compiler + Solo Practice Mode:**
   - **Live Interview Rooms:** Opens with a clean, blank online compiler (no forced test cases), custom `stdin`, and shared execution output (`EXIT 0` / `ERROR`).
   - **Practice Arena:** Curated DSA problems with search, difficulty filters, automated per-test-case checking (`Accepted` / `Wrong Answer`), and confetti feedback.
