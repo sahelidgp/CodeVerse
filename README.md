@@ -1,32 +1,46 @@
-# CodeVerse — Real-Time Collaborative Interview & Pair Programming IDE
+# CodeVerse — All-in-One Real-Time Technical Interview & Pair Programming Studio
 
-![CodeVerse Preview](frontend/public/screenshot.png)
+![CodeVerse Landing Page](frontend/public/screenshot.png)
 
 ### [Live Demo](https://codeverse-wkhy.onrender.com)
 
-CodeVerse is a full-stack, real-time technical interview and pair-programming platform built as a clean monorepo. It brings together a VS Code-grade **Monaco IDE**, **bidirectional Socket.IO code synchronization**, **1-on-1 HD video & chat**, **live interviewer question pushing**, and **multi-language code execution** inside a custom dark obsidian studio interface.
+## About
+
+**CodeVerse** is an all-in-one, real-time collaborative coding interview and pair-programming platform built to eliminate context switching. Instead of juggling a video call in one tab, a coding prompt in a document, and an external compiler in another window, CodeVerse unifies **1-on-1 HD video & chat**, a **VS Code-grade Monaco editor synced in real time via Socket.IO**, **live interviewer question delivery**, and a **multi-language online compiler** inside a single obsidian-themed workspace.
 
 ---
 
-## Key Features
+## Why CodeVerse? (Standout Features)
 
-- **Real-Time Collaborative Editor (Socket.IO):** Keystrokes, selected language, custom `stdin`, and `Run Code` output sync instantaneously between the interviewer and interviewee, with debounced MongoDB persistence.
-- **Open Interview Rooms & Live Question Prompt:** Interviewers can launch an open room without a preset problem, copy a 1-click invite link, and type or update any coding question live—pushing it straight onto the interviewee's screen.
-- **Standalone Online Compiler Mode + Practice Arena:**
-  - **Interview Rooms:** Start with a clean, blank online compiler (no forced test cases), custom `Input (stdin)`, and real-time shared output.
-  - **Solo Practice Mode:** Curated DSA problems with automated per-test-case matching (`Accepted` / `Wrong Answer`) and raw console logs.
-- **4 Supported Languages (OneCompiler API):** Run **JavaScript**, **Python**, **Java**, and **C++** right in the browser.
-- **1-on-1 HD Video & Session Chat:** Low-latency WebRTC video calling and persistent room chat powered by **Stream Video & Chat SDKs**.
-- **Event-Driven Auth Sync:** **Clerk** authentication synced to **MongoDB** and **Stream** via **Inngest** background workflows.
-- **Obsidian IDE Design System:** Custom dark theme built with `Space Grotesk` & `JetBrains Mono`, searchable live room lobby, searchable problem catalog, and interactive landing page architecture preview.
+- **One Platform — Zero Tab Switching:** Video call, session chat, live question prompt, Monaco code editor, `stdin`, and compiler output all live side-by-side in resizable split panes.
+- **Live Question Input Field for Interviewers:** Launch an **Open Interview Room** without being restricted to preset problems. Type or paste any custom question (with title and difficulty) into the in-room input field and submit—it pushes straight onto the interviewee's screen in real time, and can be edited anytime for follow-up questions.
+- **1-Click Shareable Invite Link:** Copy the room URL directly from the interview header (`Invite Link`) and share it with your candidate to join the 1-on-1 room instantly.
+- **Real-Time Collaborative Code Sync (Socket.IO):** Every keystroke, language switch (`solution.js` / `solution.py` / `Solution.java` / `solution.cpp`), `Input (stdin)`, and `Run Code` output synchronizes live between interviewer and interviewee, with debounced MongoDB persistence and live presence tracking (`2/2 online`).
+- **Standalone Online Compiler + Solo Practice Mode:**
+  - **Live Interview Rooms:** Opens with a clean, blank online compiler (no forced test cases), custom `stdin`, and shared execution output (`EXIT 0` / `ERROR`).
+  - **Practice Arena:** Curated DSA problems with search, difficulty filters, automated per-test-case checking (`Accepted` / `Wrong Answer`), and confetti feedback.
+- **4 Languages Out of the Box (OneCompiler API):** Execute **JavaScript**, **Python**, **Java**, and **C++** seamlessly in the browser.
+- **1-on-1 HD Video & Session Chat:** Low-latency WebRTC video and persistent room messaging powered by **Stream Video & Chat SDKs**.
+- **Event-Driven Auth Sync:** **Clerk** authentication synced automatically to **MongoDB** and **Stream** via **Inngest** background workflows.
 
 ---
 
 ## Screenshots
 
-![Code Execution](frontend/public/code_execution.png)
-![Interview Room](frontend/public/interview.png)
-![Dashboard](frontend/public/dashboard.png)
+### 1. Command Dashboard & Live Room Lobby
+![CodeVerse Dashboard](frontend/public/dashboard.png)
+
+### 2. Launch Interview Room (Open Room or Preset Problem)
+![Launch Interview Room Modal](frontend/public/launch_room.png)
+
+### 3. Live Interview Room (Question Input, Real-Time C++ Sync & HD Video)
+![CodeVerse Live Interview Room](frontend/public/interview.png)
+
+### 4. Practice Problems Catalog
+![CodeVerse Practice Problems](frontend/public/problems.png)
+
+### 5. Solo Practice IDE & Automated Test Verification
+![CodeVerse Code Execution](frontend/public/code_execution.png)
 
 ---
 
@@ -34,18 +48,18 @@ CodeVerse is a full-stack, real-time technical interview and pair-programming pl
 
 ### Frontend
 - **React 19 & Vite 8:** Fast SPA with resizable split-pane IDE layout (`react-resizable-panels`).
-- **Monaco Editor:** VS Code editing engine with font-size controls (`A-` / `A+`) and syntax highlighting for JS, Python, Java, and C++.
-- **Socket.IO Client & TanStack React Query:** Real-time editor/room sync alongside fast API state caching.
-- **Tailwind CSS v4 & DaisyUI v5:** Custom `codeverse` obsidian theme.
+- **Monaco Editor (`@monaco-editor/react`):** Dedicated per-language models (`solution.js`, `solution.py`, `Solution.java`, `solution.cpp`), `Clear` control, and `A-` / `A+` font-size controls.
+- **Socket.IO Client & TanStack React Query:** Real-time editor, output, presence, and question synchronization alongside API state caching.
+- **Tailwind CSS v4 & DaisyUI v5:** Custom `codeverse` dark obsidian theme (`Space Grotesk` + `JetBrains Mono`).
 - **Clerk & Stream SDKs:** Authentication, WebRTC video calls, and live chat.
 
 ### Backend
 - **Node.js & Express 5:** REST API and HTTP server hosting **Socket.IO**.
-- **MongoDB & Mongoose:** Persistent users, interview sessions, room code/language snapshots, and live questions.
+- **MongoDB & Mongoose:** Persistent users, interview sessions, live room code/language snapshots, and custom questions.
 - **Clerk Express, Stream Node SDK & Inngest:** Route protection, token/room provisioning, and async user sync.
 
 ### Execution Engine
-- **OneCompiler API (RapidAPI):** Compiles and executes JavaScript, Python, Java, and C++ with custom `stdin` support.
+- **OneCompiler API (RapidAPI):** Compiles and executes JavaScript, Python, Java, and C++ with proper file extensions and custom `stdin` support.
 
 ---
 
@@ -65,7 +79,7 @@ CodeVerse/
 │   │   └── server.js                # Express + Socket.IO server entry point
 │   └── package.json
 ├── frontend/
-│   ├── public/                      # Static assets & language icons (js, py, java, cpp)
+│   ├── public/                      # Screenshots, hero assets & language icons
 │   ├── src/
 │   │   ├── api/                     # Axios API wrappers
 │   │   ├── components/              # Navbar, BrandLogo, Editor, Output, VideoCallUI, Lobby
