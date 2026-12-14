@@ -11,6 +11,7 @@ import { executeCode } from "../lib/oneCompiler";
 
 import toast from "react-hot-toast";
 import confetti from "canvas-confetti";
+import { CheckCircle2Icon, FlaskConicalIcon, TerminalIcon, XCircleIcon } from "lucide-react";
 
 function ProblemPage() {
   const { id } = useParams();
@@ -25,6 +26,7 @@ function ProblemPage() {
   // State for Test Cases UI
   const [activeTestCase, setActiveTestCase] = useState(0);
   const [actualOutputs, setActualOutputs] = useState([]);
+  const [consoleTab, setConsoleTab] = useState("tests");
 
   const currentProblem = PROBLEMS[currentProblemId];
 
@@ -34,7 +36,6 @@ function ProblemPage() {
       setCurrentProblemId(id);
       setCode(PROBLEMS[id].starterCode[selectedLanguage]);
       setOutput(null);
-      // Reset test case states on problem change
       setActualOutputs([]);
       setActiveTestCase(0);
     }
@@ -45,7 +46,7 @@ function ProblemPage() {
     setSelectedLanguage(newLang);
     setCode(currentProblem.starterCode[newLang]);
     setOutput(null);
-    setActualOutputs([]); // Reset on language change
+    setActualOutputs([]);
   };
 
   const handleProblemChange = (newProblemId) => navigate(`/problem/${newProblemId}`);
@@ -64,9 +65,9 @@ function ProblemPage() {
     });
   };
 
-  const normalizeOutput = (output) => {
-    if (!output) return "";
-    return output
+  const normalizeOutput = (val) => {
+    if (!val) return "";
+    return val
       .trim()
       .split("\n")
       .map((line) =>
@@ -90,7 +91,7 @@ function ProblemPage() {
   const handleRunCode = async () => {
     setIsRunning(true);
     setOutput(null);
-    setActualOutputs([]); // Clear previous actual outputs
+    setActualOutputs([]);
 
     const result = await executeCode(selectedLanguage, code);
     setOutput(result);
@@ -100,9 +101,9 @@ function ProblemPage() {
       const expectedOutput = currentProblem.expectedOutput[selectedLanguage];
       const testsPassed = checkIfTestsPassed(result.output, expectedOutput);
 
-      // Split output into an array to match with individual test cases
-      const outputArray = result.output ? result.output.split('\n') : [];
+      const outputArray = result.output ? result.output.split("\n") : [];
       setActualOutputs(outputArray);
+      setConsoleTab("tests");
 
       if (testsPassed) {
         triggerConfetti();
@@ -111,18 +112,25 @@ function ProblemPage() {
         toast.error("Tests failed. Check your output!");
       }
     } else {
+      setConsoleTab("console");
       toast.error("Code execution failed!");
     }
   };
 
+  const allCasesPassed =
+    actualOutputs.length > 0 &&
+    currentProblem.examples.every(
+      (ex, i) => normalizeOutput(actualOutputs[i] || "") === normalizeOutput(ex.output)
+    );
+
   return (
-    <div className="h-screen bg-base-100 flex flex-col">
+    <div className="h-screen bg-[#07090e] text-[#e6edf7] flex flex-col">
       <Navbar />
 
       <div className="flex-1 overflow-hidden">
         <PanelGroup direction="horizontal">
           {/* Left panel - Problem Description */}
-          <Panel defaultSize={40} minSize={30}>
+          <Panel defaultSize={40} minSize={28}>
             <ProblemDescription
               problem={currentProblem}
               currentProblemId={currentProblemId}
@@ -131,7 +139,7 @@ function ProblemPage() {
             />
           </Panel>
 
-          <PanelResizeHandle className="w-2 bg-base-300 hover:bg-primary transition-colors cursor-col-resize" />
+          <PanelResizeHandle className="w-1.5 bg-[#0d111a] border-x border-white/[0.06] hover:bg-[#10f4a8]/60 transition-colors cursor-col-resize" />
 
           {/* Right panel - Code Editor & Output */}
           <Panel defaultSize={60} minSize={30}>
@@ -148,102 +156,139 @@ function ProblemPage() {
                 />
               </Panel>
 
-              <PanelResizeHandle className="h-2 bg-base-300 hover:bg-primary transition-colors cursor-row-resize" />
+              <PanelResizeHandle className="h-1.5 bg-[#0d111a] border-y border-white/[0.06] hover:bg-[#10f4a8]/60 transition-colors cursor-row-resize" />
 
-              {/* Bottom panel - Test Cases & Output Panel */}
-              <Panel defaultSize={40} minSize={30}>
-                <div className="h-full bg-[#1e1e1e] flex flex-col overflow-auto">
-                  
-                  {/* Test Cases UI */}
-                  <div className="p-4 flex-shrink-0 border-b border-gray-700">
-                    
-                    {/* Header & Overall Status */}
-                    <div className="flex items-center justify-between mb-4">
-                      <p className="font-bold text-gray-300">Test Cases</p>
-                      
-                      {/* BIG STATUS TEXT (Shows only after running) */}
-                      {actualOutputs.length > 0 && (
-                        <p className={`font-bold text-xl ${
-                          currentProblem.examples.every((ex, i) => normalizeOutput(actualOutputs[i] || "") === normalizeOutput(ex.output))
-                            ? "text-green-500"
-                            : "text-red-500"
-                        }`}>
-                          {currentProblem.examples.every((ex, i) => normalizeOutput(actualOutputs[i] || "") === normalizeOutput(ex.output))
-                            ? "Accepted"
-                            : "Wrong Answer"}
-                        </p>
-                      )}
-                    </div>
-                    
-                    {/* The Tabs */}
-                    <div className="flex gap-2 mb-4 overflow-x-auto">
-                      {currentProblem.examples.map((example, index) => {
-                        // Logic to determine if this specific tab passed or failed
-                        const hasRun = actualOutputs.length > 0;
-                        const isPassed = hasRun && normalizeOutput(actualOutputs[index] || "") === normalizeOutput(example.output);
-                        
-                        // Determine the text color based on execution status
-                        let textColor = "text-gray-400";
-                        if (hasRun) {
-                          textColor = isPassed ? "text-green-500" : "text-red-500";
-                        } else if (activeTestCase === index) {
-                          textColor = "text-white";
-                        }
+              {/* Bottom panel - Test Cases & Console */}
+              <Panel defaultSize={40} minSize={25}>
+                <div className="h-full bg-[#090c13] flex flex-col overflow-hidden">
+                  {/* Console Header Bar */}
+                  <div className="px-4 py-2 bg-[#0d111a] border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
+                    <div className="flex items-center gap-1 p-1 rounded-lg bg-[#07090e] border border-white/[0.07]">
+                      <button
+                        type="button"
+                        onClick={() => setConsoleTab("tests")}
+                        className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono transition-all ${
+                          consoleTab === "tests"
+                            ? "bg-[#10f4a8]/15 text-[#10f4a8] border border-[#10f4a8]/30"
+                            : "text-slate-400 hover:text-white border border-transparent"
+                        }`}
+                      >
+                        <FlaskConicalIcon className="size-3.5" />
+                        <span>Test Cases</span>
+                      </button>
 
-                        return (
-                          <button
-                            key={index}
-                            onClick={() => setActiveTestCase(index)}
-                            className={`px-4 py-2 rounded-md transition-colors whitespace-nowrap flex items-center gap-2 font-semibold ${textColor} ${
-                              activeTestCase === index 
-                                ? "bg-[#2d2d2d]" 
-                                : "bg-transparent hover:bg-[#252525]"
-                            }`}
-                          >
-                            {/* Colored dot indicator */}
-                            {hasRun && (
-                              <span className="text-xl leading-none mb-1">•</span>
-                            )}
-                            Case {index + 1}
-                          </button>
-                        );
-                      })}
+                      <button
+                        type="button"
+                        onClick={() => setConsoleTab("console")}
+                        className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono transition-all ${
+                          consoleTab === "console"
+                            ? "bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30"
+                            : "text-slate-400 hover:text-white border border-transparent"
+                        }`}
+                      >
+                        <TerminalIcon className="size-3.5" />
+                        <span>Raw Console</span>
+                      </button>
                     </div>
 
-                    {/* The Content for the Active Tab */}
-                    <div className="bg-[#2d2d2d] p-4 rounded-md text-sm font-mono text-white">
-                      <div className="mb-4">
-                        <span className="text-gray-400 block mb-1">Input:</span>
-                        <span className="font-semibold break-all">{currentProblem.examples[activeTestCase].input}</span>
+                    {actualOutputs.length > 0 && (
+                      <div
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-xs font-bold ${
+                          allCasesPassed
+                            ? "bg-[#10f4a8]/15 text-[#10f4a8] border border-[#10f4a8]/35"
+                            : "bg-[#fb7185]/15 text-[#fb7185] border border-[#fb7185]/35"
+                        }`}
+                      >
+                        {allCasesPassed ? (
+                          <CheckCircle2Icon className="size-3.5" />
+                        ) : (
+                          <XCircleIcon className="size-3.5" />
+                        )}
+                        <span>{allCasesPassed ? "ACCEPTED" : "WRONG ANSWER"}</span>
                       </div>
-                      
-                      <div>
-                        <span className="text-gray-400 block mb-1">Expected Output:</span>
-                        <span className="font-semibold break-all">{currentProblem.examples[activeTestCase].output}</span>
+                    )}
+                  </div>
+
+                  {/* Console Body */}
+                  {consoleTab === "tests" ? (
+                    <div className="flex-1 overflow-auto p-4 space-y-4">
+                      {/* Case Tabs */}
+                      <div className="flex gap-2 overflow-x-auto pb-1">
+                        {currentProblem.examples.map((example, index) => {
+                          const hasRun = actualOutputs.length > 0;
+                          const isPassed =
+                            hasRun &&
+                            normalizeOutput(actualOutputs[index] || "") ===
+                              normalizeOutput(example.output);
+
+                          return (
+                            <button
+                              key={index}
+                              type="button"
+                              onClick={() => setActiveTestCase(index)}
+                              className={`px-3.5 py-1.5 rounded-lg font-mono text-xs transition-all whitespace-nowrap flex items-center gap-2 border ${
+                                activeTestCase === index
+                                  ? "bg-[#101724] border-[#10f4a8]/40 text-white"
+                                  : "bg-[#07090e] border-white/[0.06] text-slate-400 hover:text-slate-200"
+                              }`}
+                            >
+                              {hasRun && (
+                                <span
+                                  className={`size-2 rounded-full ${
+                                    isPassed ? "bg-[#10f4a8]" : "bg-[#fb7185]"
+                                  }`}
+                                />
+                              )}
+                              <span>Case {index + 1}</span>
+                            </button>
+                          );
+                        })}
                       </div>
 
-                      {/* Actual Output shown conditionally after running code */}
-                      {actualOutputs.length > 0 && (
-                        <div className="mt-4 pt-4 border-t border-gray-600">
-                          <span className="text-gray-400 block mb-1">Actual Output:</span>
-                          <span className={`font-semibold break-all ${
-                            normalizeOutput(actualOutputs[activeTestCase] || "") === normalizeOutput(currentProblem.examples[activeTestCase].output) 
-                              ? "text-green-500" 
-                              : "text-red-500"
-                          }`}>
-                            {actualOutputs[activeTestCase] || "No output"}
+                      {/* Active Case Detail */}
+                      <div className="rounded-xl bg-[#07090e] border border-white/[0.07] p-4 font-mono text-xs sm:text-sm space-y-3">
+                        <div>
+                          <span className="text-[11px] uppercase tracking-wider text-slate-500 block mb-1">
+                            Input
                           </span>
+                          <div className="px-3 py-2 rounded-lg bg-[#0d111a] border border-white/[0.05] text-slate-200 break-all">
+                            {currentProblem.examples[activeTestCase].input}
+                          </div>
                         </div>
-                      )}
+
+                        <div>
+                          <span className="text-[11px] uppercase tracking-wider text-slate-500 block mb-1">
+                            Expected Output
+                          </span>
+                          <div className="px-3 py-2 rounded-lg bg-[#0d111a] border border-white/[0.05] text-[#38bdf8] break-all">
+                            {currentProblem.examples[activeTestCase].output}
+                          </div>
+                        </div>
+
+                        {actualOutputs.length > 0 && (
+                          <div>
+                            <span className="text-[11px] uppercase tracking-wider text-slate-500 block mb-1">
+                              Actual Output
+                            </span>
+                            <div
+                              className={`px-3 py-2 rounded-lg bg-[#0d111a] border break-all ${
+                                normalizeOutput(actualOutputs[activeTestCase] || "") ===
+                                normalizeOutput(currentProblem.examples[activeTestCase].output)
+                                  ? "border-[#10f4a8]/35 text-[#10f4a8]"
+                                  : "border-[#fb7185]/35 text-[#fb7185]"
+                              }`}
+                            >
+                              {actualOutputs[activeTestCase] || "No output"}
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-
-                  {/* Existing Output Panel (Useful for Compilation Errors / Logs) */}
-                  <div className="flex-1 p-4">
-                    <p className="font-bold mb-2 text-gray-300">Raw Console Logs</p>
-                    <OutputPanel output={output} />
-                  </div>
-
+                  ) : (
+                    <div className="flex-1 min-h-0">
+                      <OutputPanel output={output} />
+                    </div>
+                  )}
                 </div>
               </Panel>
             </PanelGroup>

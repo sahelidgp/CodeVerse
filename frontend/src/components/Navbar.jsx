@@ -1,77 +1,82 @@
 import { Link, useLocation } from "react-router";
-import { BookOpenIcon, LayoutDashboardIcon, SparklesIcon } from "lucide-react";
+import { BookOpenIcon, LayoutDashboardIcon, TerminalIcon } from "lucide-react";
 import { UserButton } from "@clerk/clerk-react";
+import BrandLogo from "./BrandLogo";
 
 function Navbar() {
   const location = useLocation();
 
-  console.log(location);
-
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) =>
+    path === "/problems"
+      ? location.pathname === "/problems" || location.pathname.startsWith("/problem/")
+      : location.pathname === path;
 
   return (
-    <nav className="bg-base-100/80 backdrop-blur-md border-b border-primary/20 sticky top-0 z-50 shadow-lg">
-      <div className="max-w-7xl mx-auto p-4 flex items-center justify-between">
+    <header className="sticky top-0 z-50 bg-[#07090e]/85 backdrop-blur-xl border-b border-white/[0.08]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* LOGO */}
-        <Link
-          to="/"
-          className="group flex items-center gap-3 hover:scale-105 transition-transform duration-200"
-        >
-          <div className="size-10 rounded-xl bg-gradient-to-r from-primary via-secondary to-accent flex items-center justify-center shadow-lg ">
-            <SparklesIcon className="size-6 text-white" />
-          </div>
-
-          <div className="flex flex-col">
-            <span className="font-black text-xl bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent font-mono tracking-wider">
-              Code Verse
-            </span>
-            <span className="text-xs text-base-content/60 font-medium -mt-1">Code Together</span>
-          </div>
+        <Link to="/" className="group transition-transform duration-200 hover:translate-x-0.5">
+          <BrandLogo size="sm" />
         </Link>
 
-        <div className="flex items-center gap-1">
-          {/* PROBLEMS PAGE LINK */}
+        {/* CENTER COMMAND NAVIGATION */}
+        <nav
+          aria-label="Primary Navigation"
+          className="flex items-center gap-1 p-1 rounded-xl bg-[#0d121c] border border-white/[0.07]"
+        >
           <Link
-            to={"/problems"}
-            className={`px-4 py-2.5 rounded-lg transition-all duration-200 
-              ${
-                isActive("/problems")
-                  ? "bg-primary text-primary-content"
-                  : "hover:bg-base-200 text-base-content/70 hover:text-base-content"
-              }
-              
-              `}
+            to="/problems"
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+              isActive("/problems")
+                ? "bg-[#10f4a8]/15 text-[#10f4a8] border border-[#10f4a8]/30 shadow-[0_0_20px_rgba(16,244,168,0.12)]"
+                : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
+            }`}
           >
-            <div className="flex items-center gap-x-2.5">
-              <BookOpenIcon className="size-4" />
-              <span className="font-medium hidden sm:inline">Problems</span>
-            </div>
+            <BookOpenIcon className="size-4" />
+            <span className="hidden sm:inline">Problems</span>
           </Link>
 
-          {/* DASHBORD PAGE LINK */}
           <Link
-            to={"/dashboard"}
-            className={`px-4 py-2.5 rounded-lg transition-all duration-200 
-              ${
-                isActive("/dashboard")
-                  ? "bg-primary text-primary-content"
-                  : "hover:bg-base-200 text-base-content/70 hover:text-base-content"
-              }
-              
-              `}
+            to="/dashboard"
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+              isActive("/dashboard")
+                ? "bg-[#10f4a8]/15 text-[#10f4a8] border border-[#10f4a8]/30 shadow-[0_0_20px_rgba(16,244,168,0.12)]"
+                : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
+            }`}
           >
-            <div className="flex items-center gap-x-2.5">
-              <LayoutDashboardIcon className="size-4" />
-              <span className="font-medium hidden sm:inline">Dashbord</span>
-            </div>
+            <LayoutDashboardIcon className="size-4" />
+            <span className="hidden sm:inline">Dashboard</span>
           </Link>
+        </nav>
 
-          <div className="ml-4 mt-2">
-            <UserButton />
+        {/* RIGHT TELEMETRY + USER */}
+        <div className="flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#0d121c] border border-white/[0.06] text-[11px] font-mono text-slate-400">
+            <span className="size-2 rounded-full bg-[#10f4a8] animate-pulse" />
+            <span>ENGINE</span>
+            <span className="text-[#10f4a8]">READY</span>
+          </div>
+
+          {location.pathname.startsWith("/session/") && (
+            <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#38bdf8]/10 border border-[#38bdf8]/25 text-[11px] font-mono text-[#38bdf8]">
+              <TerminalIcon className="size-3.5" />
+              <span>LIVE ROOM</span>
+            </div>
+          )}
+
+          <div className="flex items-center pl-2 border-l border-white/[0.08]">
+            <UserButton
+              appearance={{
+                elements: {
+                  avatarBox: "size-8 ring-1 ring-[#10f4a8]/40 hover:ring-[#10f4a8] transition",
+                },
+              }}
+            />
           </div>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
+
 export default Navbar;

@@ -1,39 +1,50 @@
 import { useUser } from "@clerk/clerk-react";
-import { ArrowRightIcon, SparklesIcon, ZapIcon } from "lucide-react";
+import { Link } from "react-router";
+import { ArrowRightIcon, BookOpenIcon, PlusIcon, RadioIcon } from "lucide-react";
 
 function WelcomeSection({ onCreateSession }) {
   const { user } = useUser();
 
   return (
-    <div className="relative overflow-hidden">
-      <div className="relative max-w-7xl mx-auto px-6 py-16">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
-                <SparklesIcon className="w-6 h-6 text-white" />
-              </div>
-              <h1 className="text-5xl font-black bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
-                Welcome back, {user?.firstName || "there"}!
-              </h1>
-            </div>
-            <p className="text-xl text-base-content/60 ml-16">
-              Ready to level up your coding skills?
-            </p>
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-7">
+      <div className="cv-surface cv-reticle rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-2.5">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#10f4a8]/10 border border-[#10f4a8]/25 text-[11px] font-mono text-[#10f4a8]">
+            <RadioIcon className="size-3 animate-pulse" />
+            <span>COMMAND_CENTER // OPERATOR: {(user?.firstName || "DEV").toUpperCase()}</span>
           </div>
+
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            Welcome back,{" "}
+            <span className="text-[#10f4a8]">{user?.firstName || "there"}</span>.
+          </h1>
+
+          <p className="text-slate-400 text-sm sm:text-base max-w-xl">
+            Spin up a 1-on-1 interview room, jump into an open peer session, or sharpen algorithms
+            in solo IDE mode.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to="/problems"
+            className="px-4 py-3 rounded-xl bg-[#070a10] border border-white/[0.1] hover:border-[#38bdf8]/50 text-slate-200 text-sm font-semibold transition-all flex items-center gap-2"
+          >
+            <BookOpenIcon className="size-4 text-[#38bdf8]" />
+            <span>Solo Practice</span>
+          </Link>
+
           <button
             onClick={onCreateSession}
-            className="group px-8 py-4 bg-gradient-to-r from-primary to-secondary rounded-2xl transition-all duration-200 hover:opacity-90"
+            className="group px-5 py-3 rounded-xl bg-[#10f4a8] hover:bg-[#2ef8b6] text-[#031911] font-bold text-sm shadow-[0_0_25px_rgba(16,244,168,0.28)] transition-all flex items-center gap-2"
           >
-            <div className="flex items-center gap-3 text-white font-bold text-lg">
-              <ZapIcon className="w-6 h-6" />
-              <span>Create Session</span>
-              <ArrowRightIcon className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </div>
+            <PlusIcon className="size-4 stroke-[2.5]" />
+            <span>New Session</span>
+            <ArrowRightIcon className="size-4 group-hover:translate-x-0.5 transition-transform" />
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 

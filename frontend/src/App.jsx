@@ -11,8 +11,16 @@ import SessionPage from "./pages/SessionPage";
 function App() {
   const { isSignedIn, isLoaded } = useUser();
 
-  // this will get rid of the flickering effect
-  if (!isLoaded) return null;
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen cv-grid-bg flex flex-col items-center justify-center gap-3 text-slate-300">
+        <div className="size-8 rounded-full border-2 border-[#10f4a8]/30 border-t-[#10f4a8] animate-spin" />
+        <p className="text-xs font-mono tracking-wider text-slate-400">
+          INITIALIZING CODEVERSE AUTH...
+        </p>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -28,7 +36,17 @@ function App() {
         <Route path="/session/:id" element={isSignedIn ? <SessionPage /> : <Navigate to={"/"} />} /> 
       </Routes>
 
-      <Toaster toastOptions={{ duration: 3000 }} />
+      <Toaster
+        toastOptions={{
+          duration: 3000,
+          style: {
+            background: "#0d111a",
+            color: "#e6edf7",
+            border: "1px solid rgba(255, 255, 255, 0.1)",
+            fontFamily: "Space Grotesk, sans-serif",
+          },
+        }}
+      />
     </>
   );
 }
