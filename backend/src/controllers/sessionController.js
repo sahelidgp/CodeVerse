@@ -1,33 +1,52 @@
 import { chatClient, streamClient } from "../lib/stream.js";
 import Session from "../models/Session.js";
 
+const VALID_DIFFICULTIES = new Set(["easy", "medium", "hard"]);
+
 export async function createSession(req, res) {
   try {
-    const { problem, difficulty } = req.body;
+    const { problem, difficulty, customQuestion } = req.body;
     const userId = req.user._id;
     const clerkId = req.user.clerkId;
 
-    if (!problem || !difficulty) {
-      return res.status(400).json({ message: "Problem and difficulty are required" });
-    }
+    const normalizedTitle = customQuestion?.title?.trim() || "";
+    const normalizedPrompt = customQuestion?.prompt?.trim() || "";
+    const resolvedProblem = problem?.trim() || normalizedTitle || "Live Interview Room";
+    const resolvedDifficulty = VALID_DIFFICULTIES.has(difficulty?.toLowerCase())
+      ? difficulty.toLowerCase()
+      : "medium";
 
     // generate a unique call id for stream video
     const callId = `session_${Date.now()}_${Math.random().toString(36).substring(7)}`;
 
     // create session in db
-    const session = await Session.create({ problem, difficulty, host: userId, callId });
+    const session = await Session.create({
+      problem: resolvedProblem,
+      difficulty: resolvedDifficulty,
+      customQuestion: {
+        title: normalizedTitle,
+        prompt: normalizedPrompt,
+        updatedAt: normalizedPrompt ? new Date() : null,
+      },
+      host: userId,
+      callId,
+    });
 
     // create stream video call
     await streamClient.video.call("default", callId).getOrCreate({
       data: {
         created_by_id: clerkId,
-        custom: { problem, difficulty, sessionId: session._id.toString() },
+        custom: {
+          problem: resolvedProblem,
+          difficulty: resolvedDifficulty,
+          sessionId: session._id.toString(),
+        },
       },
     });
 
     // chat messaging
     const channel = chatClient.channel("messaging", callId, {
-      name: `${problem} Session`,
+      name: `${resolvedProblem} Session`,
       created_by_id: clerkId,
       members: [clerkId],
     });
@@ -37,6 +56,57 @@ export async function createSession(req, res) {
     res.status(201).json({ session });
   } catch (error) {
     console.log("Error in createSession controller:", error.message);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+export async function updateSessionQuestion(req, res) {
+  try {
+    const { id } = req.params;
+    const { title, prompt, difficulty } = req.body;
+    const userId = req.user._id;
+
+    if (!prompt || !prompt.trim()) {
+      return res.status(400).json({ message: "Question prompt is required" });
+    }
+
+    const session = await Session.findById(id);
+    if (!session) return res.status(404).json({ message: "Session not found" });
+
+    if (session.host.toString() !== userId.toString()) {
+      return res.status(403).json({ message: "Only the interviewer can post questions" });
+    }
+
+    if (session.status !== "active") {
+      return res.status(400).json({ message: "Cannot update a completed session" });
+    }
+
+    const cleanTitle = title?.trim() || "";
+    const cleanPrompt = prompt.trim();
+
+    session.customQuestion = {
+      title: cleanTitle,
+      prompt: cleanPrompt,
+      updatedAt: new Date(),
+    };
+
+    if (cleanTitle) {
+      session.problem = cleanTitle;
+    }
+
+    if (difficulty && VALID_DIFFICULTIES.has(difficulty.toLowerCase())) {
+      session.difficulty = difficulty.toLowerCase();
+    }
+
+    await session.save();
+
+    const populatedSession = await Session.findById(id)
+      .populate("host", "name email profileImage clerkId")
+      .populate("participant", "name email profileImage clerkId");
+
+    res.status(200).json({ session: populatedSession });
+  } catch (error) {
+    console.log("Error in updateSessionQuestion controller:", error.message);
     res.status(500).json({ message: "Internal Server Error" });
   }
 }

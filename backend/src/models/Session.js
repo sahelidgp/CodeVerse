@@ -9,7 +9,22 @@ const sessionSchema = new mongoose.Schema(
     difficulty: {
       type: String,
       enum: ["easy", "medium", "hard"],
+      default: "medium",
       required: true,
+    },
+    customQuestion: {
+      title: {
+        type: String,
+        default: "",
+      },
+      prompt: {
+        type: String,
+        default: "",
+      },
+      updatedAt: {
+        type: Date,
+        default: null,
+      },
     },
     host: {
       type: mongoose.Schema.Types.ObjectId,

@@ -10,11 +10,19 @@ import ActiveSessions from "../components/ActiveSessions";
 import RecentSessions from "../components/RecentSessions";
 import CreateSessionModal from "../components/CreateSessionModal";
 
+const INITIAL_ROOM_CONFIG = {
+  mode: "custom",
+  problem: "",
+  difficulty: "Medium",
+  customTitle: "",
+  customPrompt: "",
+};
+
 function DashboardPage() {
   const navigate = useNavigate();
   const { user } = useUser();
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [roomConfig, setRoomConfig] = useState({ problem: "", difficulty: "" });
+  const [roomConfig, setRoomConfig] = useState(INITIAL_ROOM_CONFIG);
 
   const createSessionMutation = useCreateSession();
 
@@ -22,20 +30,30 @@ function DashboardPage() {
   const { data: recentSessionsData, isLoading: loadingRecentSessions } = useMyRecentSessions();
 
   const handleCreateRoom = () => {
-    if (!roomConfig.problem || !roomConfig.difficulty) return;
+    const isCustom = roomConfig.mode === "custom";
+    if (!isCustom && (!roomConfig.problem || !roomConfig.difficulty)) return;
 
-    createSessionMutation.mutate(
-      {
-        problem: roomConfig.problem,
-        difficulty: roomConfig.difficulty.toLowerCase(),
+    const payload = isCustom
+      ? {
+          problem: roomConfig.customTitle.trim() || "Live Interview Room",
+          difficulty: (roomConfig.difficulty || "medium").toLowerCase(),
+          customQuestion: {
+            title: roomConfig.customTitle.trim(),
+            prompt: roomConfig.customPrompt.trim(),
+          },
+        }
+      : {
+          problem: roomConfig.problem,
+          difficulty: roomConfig.difficulty.toLowerCase(),
+        };
+
+    createSessionMutation.mutate(payload, {
+      onSuccess: (data) => {
+        setShowCreateModal(false);
+        setRoomConfig(INITIAL_ROOM_CONFIG);
+        navigate(`/session/${data.session._id}`);
       },
-      {
-        onSuccess: (data) => {
-          setShowCreateModal(false);
-          navigate(`/session/${data.session._id}`);
-        },
-      }
-    );
+    });
   };
 
   const activeSessions = activeSessionsData?.sessions || [];
