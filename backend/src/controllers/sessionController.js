@@ -1,4 +1,4 @@
-import { chatClient, streamClient } from "../lib/stream.js";
+import { chatClient, streamClient, upsertStreamUser } from "../lib/stream.js";
 import Session from "../models/Session.js";
 
 const VALID_DIFFICULTIES = new Set(["easy", "medium", "hard"]);
@@ -32,31 +32,42 @@ export async function createSession(req, res) {
       callId,
     });
 
-    // create stream video call
-    await streamClient.video.call("default", callId).getOrCreate({
-      data: {
-        created_by_id: clerkId,
-        custom: {
-          problem: resolvedProblem,
-          difficulty: resolvedDifficulty,
-          sessionId: session._id.toString(),
+    // Provision Stream Video & Chat without blocking room creation if Stream fails
+    let streamWarning = null;
+    try {
+      await upsertStreamUser({
+        id: clerkId.toString(),
+        name: req.user.name || "Interviewer",
+        image: req.user.profileImage || "",
+      });
+
+      await streamClient.video.call("default", callId).getOrCreate({
+        data: {
+          created_by_id: clerkId,
+          custom: {
+            problem: resolvedProblem,
+            difficulty: resolvedDifficulty,
+            sessionId: session._id.toString(),
+          },
         },
-      },
-    });
+      });
 
-    // chat messaging
-    const channel = chatClient.channel("messaging", callId, {
-      name: `${resolvedProblem} Session`,
-      created_by_id: clerkId,
-      members: [clerkId],
-    });
+      const channel = chatClient.channel("messaging", callId, {
+        name: `${resolvedProblem} Session`,
+        created_by_id: clerkId,
+        members: [clerkId],
+      });
 
-    await channel.create();
+      await channel.create();
+    } catch (streamError) {
+      console.error("Stream provisioning warning in createSession:", streamError.message);
+      streamWarning = "Video/chat service is temporarily unavailable; IDE & live questions are active.";
+    }
 
-    res.status(201).json({ session });
+    res.status(201).json({ session, ...(streamWarning ? { streamWarning } : {}) });
   } catch (error) {
-    console.log("Error in createSession controller:", error.message);
-    res.status(500).json({ message: "Internal Server Error" });
+    console.error("Error in createSession controller:", error);
+    res.status(500).json({ message: error.message || "Internal Server Error" });
   }
 }
 
@@ -106,8 +117,8 @@ export async function updateSessionQuestion(req, res) {
 
     res.status(200).json({ session: populatedSession });
   } catch (error) {
-    console.log("Error in updateSessionQuestion controller:", error.message);
-    res.status(500).json({ message: "Internal Server Error" });
+    console.error("Error in updateSessionQuestion controller:", error);
+    res.status(500).json({ message: error.message || "Internal Server Error" });
   }
 }
 
@@ -121,8 +132,8 @@ export async function getActiveSessions(_, res) {
 
     res.status(200).json({ sessions });
   } catch (error) {
-    console.log("Error in getActiveSessions controller:", error.message);
-    res.status(500).json({ message: "Internal Server Error" });
+    console.error("Error in getActiveSessions controller:", error);
+    res.status(500).json({ message: error.message || "Internal Server Error" });
   }
 }
 
@@ -140,8 +151,8 @@ export async function getMyRecentSessions(req, res) {
 
     res.status(200).json({ sessions });
   } catch (error) {
-    console.log("Error in getMyRecentSessions controller:", error.message);
-    res.status(500).json({ message: "Internal Server Error" });
+    console.error("Error in getMyRecentSessions controller:", error);
+    res.status(500).json({ message: error.message || "Internal Server Error" });
   }
 }
 
@@ -157,8 +168,8 @@ export async function getSessionById(req, res) {
 
     res.status(200).json({ session });
   } catch (error) {
-    console.log("Error in getSessionById controller:", error.message);
-    res.status(500).json({ message: "Internal Server Error" });
+    console.error("Error in getSessionById controller:", error);
+    res.status(500).json({ message: error.message || "Internal Server Error" });
   }
 }
 
@@ -186,13 +197,23 @@ export async function joinSession(req, res) {
     session.participant = userId;
     await session.save();
 
-    const channel = chatClient.channel("messaging", session.callId);
-    await channel.addMembers([clerkId]);
+    try {
+      await upsertStreamUser({
+        id: clerkId.toString(),
+        name: req.user.name || "Interviewee",
+        image: req.user.profileImage || "",
+      });
+
+      const channel = chatClient.channel("messaging", session.callId);
+      await channel.addMembers([clerkId]);
+    } catch (streamError) {
+      console.error("Stream chat addMembers warning in joinSession:", streamError.message);
+    }
 
     res.status(200).json({ session });
   } catch (error) {
-    console.log("Error in joinSession controller:", error.message);
-    res.status(500).json({ message: "Internal Server Error" });
+    console.error("Error in joinSession controller:", error);
+    res.status(500).json({ message: error.message || "Internal Server Error" });
   }
 }
 
@@ -215,20 +236,22 @@ export async function endSession(req, res) {
       return res.status(400).json({ message: "Session is already completed" });
     }
 
-    // delete stream video call
-    const call = streamClient.video.call("default", session.callId);
-    await call.delete({ hard: true });
+    try {
+      const call = streamClient.video.call("default", session.callId);
+      await call.delete({ hard: true });
 
-    // delete stream chat channel
-    const channel = chatClient.channel("messaging", session.callId);
-    await channel.delete();
+      const channel = chatClient.channel("messaging", session.callId);
+      await channel.delete();
+    } catch (streamError) {
+      console.error("Stream cleanup warning in endSession:", streamError.message);
+    }
 
     session.status = "completed";
     await session.save();
 
     res.status(200).json({ session, message: "Session ended successfully" });
   } catch (error) {
-    console.log("Error in endSession controller:", error.message);
-    res.status(500).json({ message: "Internal Server Error" });
+    console.error("Error in endSession controller:", error);
+    res.status(500).json({ message: error.message || "Internal Server Error" });
   }
 }

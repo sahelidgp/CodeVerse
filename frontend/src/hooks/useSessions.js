@@ -8,8 +8,11 @@ export const useCreateSession = () => {
   const result = useMutation({
     mutationKey: ["createSession"],
     mutationFn: sessionApi.createSession,
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast.success("Interview room created!");
+      if (data?.streamWarning) {
+        toast(data.streamWarning, { icon: "⚠️" });
+      }
       queryClient.invalidateQueries({ queryKey: ["activeSessions"] });
     },
     onError: (error) => toast.error(error.response?.data?.message || "Failed to create room"),
