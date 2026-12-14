@@ -24,7 +24,7 @@ function CodeEditorPanel({
     <div className="h-full bg-[#090c13] flex flex-col">
       {/* IDE TAB & TOOLBAR */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-[#0d111a] border-b border-white/[0.08]">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Active File Tab */}
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#07090e] border border-white/[0.08] text-xs font-mono text-slate-200">
             <img
@@ -36,7 +36,7 @@ function CodeEditorPanel({
           </div>
 
           {/* Language Pill Switcher */}
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#07090e] border border-white/[0.07]">
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#07090e] border border-white/[0.07]">
             {Object.entries(LANGUAGE_CONFIG).map(([key, lang]) => {
               const active = selectedLanguage === key;
               return (
