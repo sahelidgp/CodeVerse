@@ -166,22 +166,6 @@ function HomePage() {
                   <span>Interactive Preview</span>
                 </button>
               </div>
-
-              {/* TELEMETRY METRICS BAR */}
-              <div className="grid grid-cols-3 gap-3 pt-3 max-w-lg">
-                <div className="cv-surface rounded-xl p-3.5">
-                  <div className="text-2xl font-bold font-mono text-[#10f4a8]">10K+</div>
-                  <div className="text-xs text-slate-400 mt-0.5">Developers</div>
-                </div>
-                <div className="cv-surface rounded-xl p-3.5">
-                  <div className="text-2xl font-bold font-mono text-[#38bdf8]">50K+</div>
-                  <div className="text-xs text-slate-400 mt-0.5">Live Rooms</div>
-                </div>
-                <div className="cv-surface rounded-xl p-3.5">
-                  <div className="text-2xl font-bold font-mono text-[#f59e0b]">99.9%</div>
-                  <div className="text-xs text-slate-400 mt-0.5">Uptime SLA</div>
-                </div>
-              </div>
             </div>
 
             {/* RIGHT COLUMN: TELEMETRY IDE FRAME */}
