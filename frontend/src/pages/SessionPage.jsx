@@ -52,6 +52,7 @@ function SessionPage() {
   const [isRunning, setIsRunning] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isSocketConnected, setIsSocketConnected] = useState(false);
+  const [onlineCount, setOnlineCount] = useState(1);
 
   const { data: sessionData, isLoading: loadingSession, refetch } = useSessionById(id);
 
@@ -113,7 +114,13 @@ function SessionPage() {
 
     socket.on("connect", () => {
       setIsSocketConnected(true);
-      socket.emit("join-session", { sessionId: id });
+      socket.emit("join-session", { sessionId: id, userId: user.id });
+    });
+
+    socket.on("room-presence", ({ onlineCount: count }) => {
+      if (typeof count === "number") {
+        setOnlineCount(Math.max(1, count));
+      }
     });
 
     socket.on("disconnect", () => {
@@ -344,7 +351,7 @@ function SessionPage() {
                           <span>•</span>
                           <span className="inline-flex items-center gap-1.5 text-[#10f4a8]">
                             <UsersIcon className="size-3.5" />
-                            {session?.participant ? 2 : 1}/2 participants
+                            {onlineCount}/2 online
                           </span>
                           <span>•</span>
                           <span

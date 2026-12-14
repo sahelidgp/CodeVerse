@@ -44,6 +44,23 @@ function schedulePersist(sessionId, fields) {
   persistTimers.set(sessionId, timer);
 }
 
+function broadcastPresence(io, sessionId, excludeSocketId = null) {
+  const room = io.sockets.adapter.rooms.get(sessionId);
+  if (!room) {
+    io.to(sessionId).emit("room-presence", { onlineCount: 0 });
+    return;
+  }
+
+  const uniqueUsers = new Set();
+  for (const socketId of room) {
+    if (socketId === excludeSocketId) continue;
+    const sock = io.sockets.sockets.get(socketId);
+    uniqueUsers.add(sock?.data?.userId || socketId);
+  }
+
+  io.to(sessionId).emit("room-presence", { onlineCount: uniqueUsers.size });
+}
+
 export function initSocket(httpServer, allowedOrigins) {
   const io = new Server(httpServer, {
     cors: {
@@ -54,11 +71,23 @@ export function initSocket(httpServer, allowedOrigins) {
   });
 
   io.on("connection", (socket) => {
-    socket.on("join-session", async ({ sessionId }) => {
+    socket.on("join-session", async ({ sessionId, userId }) => {
       if (!sessionId) return;
+      socket.data.sessionId = sessionId;
+      if (userId) socket.data.userId = userId;
+
       socket.join(sessionId);
       const state = await getOrLoadRoom(sessionId);
       socket.emit("session-state", state);
+      broadcastPresence(io, sessionId);
+    });
+
+    socket.on("disconnecting", () => {
+      for (const roomId of socket.rooms) {
+        if (roomId !== socket.id) {
+          broadcastPresence(io, roomId, socket.id);
+        }
+      }
     });
 
     socket.on("code-change", async ({ sessionId, code, senderId }) => {
