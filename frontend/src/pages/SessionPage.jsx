@@ -34,6 +34,14 @@ import toast from "react-hot-toast";
 import useStreamClient from "../hooks/useStreamClient";
 import { StreamCall, StreamVideo } from "@stream-io/video-react-sdk";
 import VideoCallUI from "../components/VideoCallUI";
+import { io } from "socket.io-client";
+
+const apiUrl = import.meta.env.VITE_API_URL || "";
+const SOCKET_URL = apiUrl.startsWith("http")
+  ? new URL(apiUrl).origin
+  : typeof window !== "undefined"
+    ? window.location.origin
+    : "";
 
 function SessionPage() {
   const navigate = useNavigate();
@@ -43,6 +51,7 @@ function SessionPage() {
   const [stdin, setStdin] = useState("");
   const [isRunning, setIsRunning] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [isSocketConnected, setIsSocketConnected] = useState(false);
 
   const { data: sessionData, isLoading: loadingSession, refetch } = useSessionById(id);
 
@@ -67,6 +76,10 @@ function SessionPage() {
 
   const [selectedLanguage, setSelectedLanguage] = useState("javascript");
   const [code, setCode] = useState("");
+  const socketRef = useRef(null);
+  const latestCodeRef = useRef("");
+  const refetchRef = useRef(refetch);
+  refetchRef.current = refetch;
 
   // Live custom question composer state (for interviewer)
   const [questionTitle, setQuestionTitle] = useState("");
@@ -87,6 +100,75 @@ function SessionPage() {
 
     // remove the joinSessionMutation, refetch from dependencies to avoid infinite loop
   }, [session, user, loadingSession, isHost, isParticipant, id]);
+
+  // connect real-time Socket.IO room for collaborative code, language, output & question sync
+  useEffect(() => {
+    if (!id || !user?.id || !SOCKET_URL) return;
+
+    const socket = io(SOCKET_URL, {
+      withCredentials: true,
+      transports: ["websocket", "polling"],
+    });
+    socketRef.current = socket;
+
+    socket.on("connect", () => {
+      setIsSocketConnected(true);
+      socket.emit("join-session", { sessionId: id });
+    });
+
+    socket.on("disconnect", () => {
+      setIsSocketConnected(false);
+    });
+
+    socket.on("session-state", (state) => {
+      if (typeof state?.code === "string" && state.code !== latestCodeRef.current) {
+        latestCodeRef.current = state.code;
+        setCode(state.code);
+      }
+      if (state?.language) {
+        setSelectedLanguage(state.language);
+      }
+      if (typeof state?.stdin === "string") {
+        setStdin(state.stdin);
+      }
+      if (state?.output !== undefined && state?.output !== null) {
+        setOutput(state.output);
+      }
+    });
+
+    socket.on("code-update", ({ code: incomingCode, senderId }) => {
+      if (senderId === user.id || typeof incomingCode !== "string") return;
+      if (incomingCode === latestCodeRef.current) return;
+      latestCodeRef.current = incomingCode;
+      setCode(incomingCode);
+    });
+
+    socket.on("language-update", ({ language, senderId }) => {
+      if (senderId === user.id || !language) return;
+      setSelectedLanguage(language);
+      setOutput(null);
+    });
+
+    socket.on("stdin-update", ({ stdin: incomingStdin, senderId }) => {
+      if (senderId === user.id || typeof incomingStdin !== "string") return;
+      setStdin(incomingStdin);
+    });
+
+    socket.on("output-update", ({ output: incomingOutput, senderId }) => {
+      if (senderId === user.id) return;
+      setOutput(incomingOutput ?? null);
+    });
+
+    socket.on("question-refresh", () => {
+      refetchRef.current?.();
+    });
+
+    return () => {
+      socket.disconnect();
+      socketRef.current = null;
+      setIsSocketConnected(false);
+    };
+  }, [id, user?.id]);
 
   // redirect the "participant" when session ends
   useEffect(() => {
@@ -123,10 +205,40 @@ function SessionPage() {
     lastSeenQuestionTime.current = updatedAt;
   }, [session, isHost, problemData]);
 
+  const handleCodeChange = (newCode) => {
+    if (newCode === latestCodeRef.current) return;
+    latestCodeRef.current = newCode;
+    setCode(newCode);
+    socketRef.current?.emit("code-change", {
+      sessionId: id,
+      code: newCode,
+      senderId: user?.id,
+    });
+  };
+
   const handleLanguageChange = (e) => {
     const newLang = e.target.value;
     setSelectedLanguage(newLang);
     setOutput(null);
+    socketRef.current?.emit("language-change", {
+      sessionId: id,
+      language: newLang,
+      senderId: user?.id,
+    });
+    socketRef.current?.emit("output-change", {
+      sessionId: id,
+      output: null,
+      senderId: user?.id,
+    });
+  };
+
+  const handleStdinChange = (newStdin) => {
+    setStdin(newStdin);
+    socketRef.current?.emit("stdin-change", {
+      sessionId: id,
+      stdin: newStdin,
+      senderId: user?.id,
+    });
   };
 
   const handleRunCode = async () => {
@@ -136,6 +248,11 @@ function SessionPage() {
     const result = await executeCode(selectedLanguage, code, stdin);
     setOutput(result);
     setIsRunning(false);
+    socketRef.current?.emit("output-change", {
+      sessionId: id,
+      output: result,
+      senderId: user?.id,
+    });
   };
 
   const handleSubmitQuestion = (e) => {
@@ -155,6 +272,7 @@ function SessionPage() {
       {
         onSuccess: () => {
           setIsComposerOpen(false);
+          socketRef.current?.emit("question-updated", { sessionId: id });
         },
       }
     );
@@ -227,6 +345,19 @@ function SessionPage() {
                           <span className="inline-flex items-center gap-1.5 text-[#10f4a8]">
                             <UsersIcon className="size-3.5" />
                             {session?.participant ? 2 : 1}/2 participants
+                          </span>
+                          <span>•</span>
+                          <span
+                            className={`inline-flex items-center gap-1.5 ${
+                              isSocketConnected ? "text-[#10f4a8]" : "text-slate-500"
+                            }`}
+                          >
+                            <span
+                              className={`size-1.5 rounded-full ${
+                                isSocketConnected ? "bg-[#10f4a8] animate-pulse" : "bg-slate-500"
+                              }`}
+                            />
+                            {isSocketConnected ? "Code Sync Live" : "Connecting Sync..."}
                           </span>
                         </div>
                       </div>
@@ -533,7 +664,7 @@ function SessionPage() {
                       code={code}
                       isRunning={isRunning}
                       onLanguageChange={handleLanguageChange}
-                      onCodeChange={(value) => setCode(value)}
+                      onCodeChange={handleCodeChange}
                       onRunCode={handleRunCode}
                     />
                   </Panel>
@@ -541,7 +672,11 @@ function SessionPage() {
                   <PanelResizeHandle className="h-1.5 bg-[#0d111a] border-y border-white/[0.06] hover:bg-[#10f4a8]/60 transition-colors cursor-row-resize" />
 
                   <Panel defaultSize={30} minSize={15}>
-                    <OutputPanel output={output} stdin={stdin} onStdinChange={setStdin} />
+                    <OutputPanel
+                      output={output}
+                      stdin={stdin}
+                      onStdinChange={handleStdinChange}
+                    />
                   </Panel>
                 </PanelGroup>
               </Panel>

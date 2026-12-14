@@ -26,6 +26,14 @@ const sessionSchema = new mongoose.Schema(
         default: null,
       },
     },
+    code: {
+      type: String,
+      default: "",
+    },
+    language: {
+      type: String,
+      default: "javascript",
+    },
     host: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
