@@ -91,7 +91,7 @@ function HomePage() {
             </a>
             <span className="inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-full bg-[#10f4a8]/10 text-[#10f4a8] border border-[#10f4a8]/20">
               <span className="size-1.5 rounded-full bg-[#10f4a8] animate-pulse" />
-              3 RUNTIMES ONLINE
+              4 RUNTIMES ONLINE
             </span>
           </div>
 
