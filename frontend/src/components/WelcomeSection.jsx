@@ -1,6 +1,6 @@
 import { useUser } from "@clerk/clerk-react";
 import { Link } from "react-router";
-import { ArrowRightIcon, BookOpenIcon, PlusIcon, RadioIcon } from "lucide-react";
+import { ArrowRightIcon, BookOpenIcon, PlusIcon, RadioIcon, TerminalIcon } from "lucide-react";
 
 function WelcomeSection({ onCreateSession }) {
   const { user } = useUser();
@@ -26,6 +26,14 @@ function WelcomeSection({ onCreateSession }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to="/compiler"
+            className="px-4 py-3 rounded-xl bg-[#070a10] border border-white/[0.1] hover:border-[#10f4a8]/50 text-slate-200 text-sm font-semibold transition-all flex items-center gap-2"
+          >
+            <TerminalIcon className="size-4 text-[#10f4a8]" />
+            <span>Solo Compiler</span>
+          </Link>
+
           <Link
             to="/problems"
             className="px-4 py-3 rounded-xl bg-[#070a10] border border-white/[0.1] hover:border-[#38bdf8]/50 text-slate-200 text-sm font-semibold transition-all flex items-center gap-2"

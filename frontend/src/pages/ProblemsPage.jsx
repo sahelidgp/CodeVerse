@@ -46,6 +46,13 @@ function ProblemsPage() {
               <p className="text-slate-400 text-sm sm:text-base mt-1.5">
                 Pick a challenge, write your solution in Monaco, and verify against real test cases.
               </p>
+              <Link
+                to="/compiler"
+                className="inline-flex items-center gap-1.5 mt-3 text-xs font-mono text-[#10f4a8] hover:underline"
+              >
+                <TerminalIcon className="size-3.5" />
+                <span>Or open a blank Solo Online Compiler →</span>
+              </Link>
             </div>
 
             {/* Compact Difficulty Telemetry */}

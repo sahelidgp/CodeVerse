@@ -37,6 +37,18 @@ function Navbar() {
           </Link>
 
           <Link
+            to="/compiler"
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+              isActive("/compiler")
+                ? "bg-[#10f4a8]/15 text-[#10f4a8] border border-[#10f4a8]/30 shadow-[0_0_20px_rgba(16,244,168,0.12)]"
+                : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
+            }`}
+          >
+            <TerminalIcon className="size-4" />
+            <span className="hidden sm:inline">Compiler</span>
+          </Link>
+
+          <Link
             to="/dashboard"
             className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
               isActive("/dashboard")
