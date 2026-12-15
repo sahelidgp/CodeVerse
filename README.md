@@ -17,6 +17,7 @@
 - **Live Question Input Field for Interviewers:** Launch an **Open Interview Room** without being restricted to preset problems. Type or paste any custom question (with title and difficulty) into the in-room input field and submit—it pushes straight onto the interviewee's screen in real time, and can be edited anytime for follow-up questions.
 - **1-Click Shareable Invite Link:** Copy the room URL directly from the interview header (`Invite Link`) and share it with your peer or candidate to join the 1-on-1 room instantly.
 - **Standalone Online Compiler + Solo Practice Mode:**
+  - **Solo Online Compiler (`/compiler`):** Dedicated standalone sandbox for solo practice—write and run arbitrary **JavaScript, Python, Java, or C++** snippets with side-by-side **Custom Input (`stdin`)** and **Output**, per-language draft retention, one-click starter **Templates**, **Copy**, **Download**, and execution timing.
   - **Live Interview Rooms:** Opens with a clean, blank online compiler (no forced test cases), custom `stdin`, and shared execution output (`EXIT 0` / `ERROR`).
   - **Practice Arena:** Curated DSA problems with search, difficulty filters, automated per-test-case checking (`Accepted` / `Wrong Answer`), and confetti feedback.
 - **4 Languages Out of the Box (OneCompiler API):** Execute **JavaScript**, **Python**, **Java**, and **C++** seamlessly in the browser.
@@ -47,6 +48,9 @@
 
 ### 7. Solo Practice IDE & Automated Test Verification
 ![CodeVerse Code Execution](frontend/public/code_execution.png)
+
+### 8. Standalone Solo Online Compiler
+![Solo Online Compiler](frontend/public/solo_compiler.png)
 
 ---
 
@@ -92,7 +96,7 @@ CodeVerse/
 │   │   ├── data/                    # Curated coding problems & language configs
 │   │   ├── hooks/                   # React Query & Stream client hooks
 │   │   ├── lib/                     # Axios, OneCompiler, Stream & UI utilities
-│   │   ├── pages/                   # Home, Dashboard, Problems, Problem, Session
+│   │   ├── pages/                   # Home, Dashboard, Compiler, Problems, Problem, Session
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
